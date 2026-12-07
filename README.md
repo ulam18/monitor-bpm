@@ -10,8 +10,8 @@ Quando o BPM sai da faixa ajustada pelos botões, um LED vermelho acende e o buz
 ## Equipe
 | Integrante | Responsável por |
 |---|---|
-| Nicholas | Hardware (esquemático, layout, protoboard), SPI/OLED e buzzer |
-| Henrique Akira | Firmware (GPIO, I2C, EXTI, sensor, algoritmo, integração) |
+| Nicholas Frutuoso Guimarães | Hardware (esquemático, layout, protoboard), SPI/OLED e buzzer |
+| Henrique Akira Fujihara Nobuyasu | Firmware (GPIO, I2C, EXTI, sensor, algoritmo, integração) |
 | Maria Luisa Gonçalves Ferreira | Validação, documentação, UART e scripts Python |
 
 ## Estrutura do repositório
