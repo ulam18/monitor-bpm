@@ -38,3 +38,18 @@ $(DEPS):
 
 clean:
 	$(RM) $(OBJDIR) $(DEPDIR) $(PROGNAME).elf $(PROGNAME).bin
+
+# --- Gravacao e depuracao (OpenOCD + GDB via ST-LINK/SWD) ---
+OPENOCD = openocd -f interface/stlink.cfg -f target/stm32f4x.cfg
+GDB     = arm-none-eabi-gdb
+
+flash: $(PROGNAME).elf
+	$(OPENOCD) -c "program $(PROGNAME).elf verify reset exit"
+
+openocd:
+	$(OPENOCD)
+
+debug: $(PROGNAME).elf
+	$(GDB) -x debug.gdb $(PROGNAME).elf
+
+.PHONY: all clean flash openocd debug
