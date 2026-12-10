@@ -10,7 +10,7 @@ OBJDIR = build
 DEPDIR = deps
 
 INCLUDES = -Icmsis -Idrivers -Idevices -Iapp
-CFLAGS   = -g -mcpu=cortex-m4 -mthumb -O0 -Wall $(INCLUDES)
+CFLAGS   = -g -mcpu=cortex-m4 -mthumb -O0 -Wall -ffreestanding $(INCLUDES)
 DEPFLAGS = -MMD -MF $(DEPDIR)/$*.d
 LFLAGS   = -nostdlib -Tlinker/stm32f411-flash.ld
 
@@ -53,3 +53,12 @@ debug: $(PROGNAME).elf
 	$(GDB) -x debug.gdb $(PROGNAME).elf
 
 .PHONY: all clean flash openocd debug
+
+# --- Testes no PC (gcc nativo, sem hardware) ---
+HOSTCC = gcc
+
+test:
+	$(HOSTCC) -Wall -Wextra -Idrivers -Idevices -o $(OBJDIR)/test_max30102 tests/test_max30102.c devices/max30102.c -lm
+	./$(OBJDIR)/test_max30102
+
+.PHONY: test

@@ -1,23 +1,35 @@
-#include "stm32f411xe.h"
+#include "gpio.h"
+#include "systick.h"
+#include "i2c.h"
+#include "exti.h"
+#include "max30102.h"
 
 #define LED_VERDE 8U /* PA8 */
+#define LED_VERM  9U /* PA9 */
 
-static void atraso(void)
-{
-  for (volatile uint32_t i = 0; i < 400000; i++);
-}
+uint32_t amostras[32];      /* inspecionar no GDB */
+int      ultimo_status;
+int      ultimo_n;
 
 void main(void)
 {
-  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
-  (void)RCC->AHB1ENR;                                   /* espera o clock propagar */
-  GPIOA->MODER = (GPIOA->MODER & ~(3U << (2 * LED_VERDE))) | (1U << (2 * LED_VERDE)); /* saida; preserva PA13/PA14 (SWD) */
+  systick_init();
+  gpio_out(GPIOA, LED_VERDE);
+  gpio_out(GPIOA, LED_VERM);
+  i2c_init();
+
+  ultimo_status = max30102_init();
+  if (ultimo_status) { gpio_set(GPIOA, LED_VERM); for (;;); }   /* falha na init: LED vermelho fixo */
+  exti1_init();
 
   for (;;)
   {
-    GPIOA->BSRR = 1U << LED_VERDE;
-    atraso();
-    GPIOA->BSRR = 1U << (LED_VERDE + 16);
-    atraso();
+    if (exti1_pendente)
+    {
+      exti1_pendente = 0;
+      ultimo_n = max30102_read(amostras, 32);
+      if (ultimo_n < 0) gpio_set(GPIOA, LED_VERM);
+      else { gpio_clear(GPIOA, LED_VERM); gpio_set(GPIOA, LED_VERDE); delay_ms(20); gpio_clear(GPIOA, LED_VERDE); }
+    }
   }
 }
