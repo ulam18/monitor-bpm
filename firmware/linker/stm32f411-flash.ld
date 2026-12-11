@@ -11,8 +11,10 @@ SECTIONS
   .text :
   {
     KEEP(*(.isr_vectors))
-    *(.text)
-    *(.rodata)
+    /* Com curinga: o GCC pode gerar .text.* e .rodata.* (strings, tabelas const, fonte do OLED).
+       Sem ele essas secoes ficariam fora do binario. */
+    *(.text*)
+    *(.rodata*)
     . = ALIGN(4);
 
     _la_data = .;
@@ -22,7 +24,7 @@ SECTIONS
   {
     _sdata = .;
 
-    *(.data)
+    *(.data*)
     . = ALIGN(4);
 
     _edata = .;
@@ -32,7 +34,8 @@ SECTIONS
   {
     _sbss = .;
 
-    *(.bss)
+    *(.bss*)
+    *(COMMON)          /* globais nao inicializadas, se o compilador as colocar em COMMON */
     . = ALIGN(4);
 
     _ebss = .;

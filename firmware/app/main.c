@@ -66,7 +66,9 @@ void main(void)
         gpio_set(GPIOA, LED_VERDE);
         delay_ms(20);
         gpio_clear(GPIOA, LED_VERDE);
-        processa_amostras(ultimo_n);          /* NOVO: manda dedo/qualidade ao OLED */
+        /* max30102_read() devolve 0 quando a FIFO nao tem amostras novas. Nesse caso
+         * processa_amostras() dividiria por n = 0 e leria amostras[0] de uma leitura antiga. */
+        if (ultimo_n > 0) processa_amostras(ultimo_n);   /* NOVO: manda dedo/qualidade ao OLED */
       }
     }
   }

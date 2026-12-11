@@ -2,7 +2,6 @@
 #include "spi.h"
 #include "systick.h"          /* AJUSTE: o seu systick.h */
 #include "stm32f411xe.h"
-#include <string.h>
 
 /* ----------------------------------------------------------------------------
  *  AJUSTE AQUI: nome da sua funcao que devolve os milissegundos do systick.c
@@ -85,7 +84,9 @@ void oled_init(void)
 
 void oled_limpa(void)
 {
-    memset(fb, 0, sizeof fb);
+    /* Laco no lugar de memset(): o projeto liga com -nostdlib (sem libc), e memset
+     * daria "undefined reference" no link. */
+    for (unsigned i = 0; i < sizeof fb; i++) fb[i] = 0;
 }
 
 void oled_atualiza(void)
@@ -185,7 +186,9 @@ void oled_texto(int x, int y, const char *texto, int escala)
 
 void oled_texto_centro(int y, const char *texto, int escala)
 {
-    int largura = (int)strlen(texto) * 6 * escala - escala;
+    int n = 0;                          /* comprimento sem strlen(): mesmo motivo do oled_limpa */
+    while (texto[n]) n++;
+    int largura = n * 6 * escala - escala;
     oled_texto((128 - largura) / 2, y, texto, escala);
 }
 
