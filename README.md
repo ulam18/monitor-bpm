@@ -1,11 +1,12 @@
-# Monitor de BPM com Alarme — STM32F411
+# Monitor de BPM com Alarme
 
 Projeto final de Sistemas Embarcados I. Protótipo didático, sem finalidade diagnóstica.
 
-## Sobre o projeto
-O sensor MAX30102 (I2C) lê o batimento pelo dedo e o STM32F411 calcula o BPM.
-O valor aparece num display OLED (SPI) e é enviado ao PC pela UART.
-Quando o BPM sai da faixa ajustada pelos botões, um LED vermelho acende e o buzzer toca.
+## Resumo do projeto
+&emsp;Esse Projeto tem como objetivo ler o batimento cardíaco apartir do dedo do paciente. Para mostrar o valor será implementado um display OLED ao mesmo tempo que armazena-se no computador. Por fim será adicionado um marcador de faixa em que quando o BPM está na faixa de valores ajustados pelos botões será acendido um LED verde e quando não será acendido um LED vermelho com um sinal sonoro produzido por um buzzer.
+
+## Requisitos
+&emsp;Será utilizado como microcontrolador o STM32f411CEU6 pois os membros do grupo já tinham e cumpre com os requisitos necessrios do projeto. Também será utilizado o GPIO como configuração direto no registradores. Ademais o projeto terá dois barramentos sendo esse o I2C para comunicação com o sensor e o SPI para comunicação com o display. Por fim será utilizado dois itens opicionais o EXTI1 que verificará a existencia de dados do sensor marcando as interrupções como momento de leitura sem ter que ficar consultando o sensor em laço, o outro sera um timer que estipulará um duty cycle para ligar e desligar o buzzer sem ocupar a CPU.
 
 ## Equipe
 | Integrante | Responsável por |
