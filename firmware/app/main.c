@@ -4,6 +4,9 @@
 #include "exti.h"
 #include "botoes.h"
 #include "alarme.h"
+#include "buzzer.h"
+#include "uart.h"
+#include "telemetria.h"
 #include "max30102.h"
 #include "bpm.h"
 #include "ui.h"                 
@@ -49,6 +52,11 @@ static void processa_amostras(int n)
 
   bpm_atual = bpm;
   monitor_atualiza(dedo, bpm, qual);
+
+  /* UART: uma linha por bloco, para o grafico no PC */
+  Telemetria t = { bpm, alarme_min(), alarme_max(), alarme_ativo(), dedo, qual, soma / (uint32_t)n };
+  char linha[TELEMETRIA_MAX];
+  uart_write(linha, telemetria_formata(linha, &t));
 }
 
 void main(void)
@@ -58,6 +66,8 @@ void main(void)
   gpio_out(GPIOA, LED_VERM);
   botoes_init();                              /* PA0/PA1 + debounce de 20 ms no SysTick */
   alarme_init();                              /* faixa inicial 60 a 100 BPM */
+  buzzer_init();                              /* TIM3 CH1 no PB4, comeca mudo */
+  uart_init();                                /* USART2 no PA2/PA3, 115200 8N1 */
   i2c_init();
   ui_init();                                  /* NOVO: SPI2 + OLED */
 
@@ -81,7 +91,9 @@ void main(void)
     alarme_atualiza(bpm_atual, agora);                                         /* tambem encerra a edicao por tempo */
     ui_faixa(alarme_min(), alarme_max(), (uint8_t)alarme_edicao(), alarme_ativo());
 
-    /* LED vermelho: alarme de BPM ou falha de leitura. (O buzzer entra na Fase 4: TIM3/PB4.) */
+    buzzer_alarme(alarme_ativo(), agora);                                      /* bipes de 200 ms enquanto o alarme estiver ativo */
+
+    /* LED vermelho: alarme de BPM ou falha de leitura. */
     if (alarme_ativo() || falha_leitura) gpio_set(GPIOA, LED_VERM);
     else                                 gpio_clear(GPIOA, LED_VERM);
 

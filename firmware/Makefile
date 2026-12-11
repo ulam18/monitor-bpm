@@ -66,5 +66,7 @@ test:
 	./$(OBJDIR)/test_debounce
 	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_alarme tests/test_alarme.c drivers/alarme.c
 	./$(OBJDIR)/test_alarme
+	$(HOSTCC) -Wall -Wextra -Iapp -o $(OBJDIR)/test_telemetria tests/test_telemetria.c app/telemetria.c
+	./$(OBJDIR)/test_telemetria
 
 .PHONY: test
