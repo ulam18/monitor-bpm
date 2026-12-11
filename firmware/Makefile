@@ -64,5 +64,7 @@ test:
 	./$(OBJDIR)/test_bpm
 	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_debounce tests/test_debounce.c drivers/debounce.c
 	./$(OBJDIR)/test_debounce
+	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_alarme tests/test_alarme.c drivers/alarme.c
+	./$(OBJDIR)/test_alarme
 
 .PHONY: test

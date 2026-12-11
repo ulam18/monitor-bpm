@@ -22,6 +22,46 @@ static volatile uint16_t s_bpm;
 static volatile uint8_t  s_qualidade;
 static volatile uint32_t s_ultimo_ms;
 
+/* Faixa do alarme (vem de alarme.c, via main) */
+static volatile uint16_t s_min, s_max;
+static volatile uint8_t  s_edicao, s_alarme;
+
+void ui_faixa(uint16_t min, uint16_t max, uint8_t edicao, uint8_t alarme)
+{
+    s_min = min; s_max = max; s_edicao = edicao; s_alarme = alarme;
+}
+
+/* Escreve v (0..999) em buf, sem zeros a esquerda; devolve o novo fim. */
+static char *num_texto(char *buf, uint16_t v)
+{
+    if (v > 999) v = 999;
+    if (v >= 100) *buf++ = (char)('0' +  v / 100);
+    if (v >= 10)  *buf++ = (char)('0' + (v / 10) % 10);
+    *buf++ = (char)('0' + v % 10);
+    return buf;
+}
+
+/* Tela de ajuste: "Limite MIN" ou "Limite MAX", valor grande e a faixa completa. */
+static void desenha_edicao(void)
+{
+    uint16_t min = s_min, max = s_max;
+    uint8_t  ed  = s_edicao;
+
+    char faixa[16], *p = faixa;
+    *p++ = 'F'; *p++ = 'a'; *p++ = 'i'; *p++ = 'x'; *p++ = 'a'; *p++ = ' ';
+    p = num_texto(p, min);
+    *p++ = ' '; *p++ = 'a'; *p++ = ' ';
+    p = num_texto(p, max);
+    *p = '\0';
+
+    char valor[4];
+    *num_texto(valor, ed == 1 ? min : max) = '\0';
+
+    oled_texto_centro(2, ed == 1 ? "Limite MIN" : "Limite MAX", 2);
+    oled_texto_centro(24, valor, 4);
+    oled_texto_centro(56, faixa, 1);
+}
+
 void monitor_atualiza(bool dedo, uint16_t bpm, uint8_t qualidade)
 {
     if (qualidade > 4) qualidade = 4;
@@ -76,6 +116,11 @@ static void desenha_tela(Estado estado)
 
     oled_limpa();
 
+    if (s_edicao) {                      /* editando a faixa: tem prioridade sobre as outras telas */
+        desenha_edicao();
+        return;
+    }
+
     switch (estado) {
     case ESTADO_ESPERA:
         oled_texto_centro(12, "Modo de", 2);
@@ -96,17 +141,16 @@ static void desenha_tela(Estado estado)
         if (bpm > 999) bpm = 999;
 
         char texto[4];
-        int n = 0;
-        if (bpm >= 100) texto[n++] = (char)('0' +  bpm / 100);
-        if (bpm >= 10)  texto[n++] = (char)('0' + (bpm / 10) % 10);
-        texto[n++] = (char)('0' + bpm % 10);
-        texto[n]   = '\0';
+        *num_texto(texto, bpm) = '\0';
 
         desenha_cabecalho(qual);
         oled_texto_centro(28, texto, 4);
         break;
     }
     }
+
+    if (s_alarme && estado == ESTADO_BPM)        /* alarme ativo: moldura em volta da tela */
+        oled_retangulo_vazio(0, 0, 128, 64);
 }
 
 /* ----------------------------------------------------------------------------
