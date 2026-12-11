@@ -1,7 +1,7 @@
 #include "ui.h"
 #include "oled.h"
 #include "spi.h"
-#include "systick.h"          /* AJUSTE: o seu systick.h */
+#include "systick.h"          
 
 /* ----------------------------------------------------------------------------
  *  CONFIGURACOES
