@@ -2,8 +2,15 @@
 #include "systick.h"
 
 static volatile uint32_t ms;
+static void (*hook)(void);
 
-void systick_handler(void) { ms++; }
+void systick_hook(void (*f)(void)) { hook = f; }
+
+void systick_handler(void)
+{
+  ms++;
+  if (hook) hook();
+}
 
 void systick_init(void)
 {

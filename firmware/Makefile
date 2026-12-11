@@ -60,5 +60,9 @@ HOSTCC = gcc
 test:
 	$(HOSTCC) -Wall -Wextra -Idrivers -Idevices -o $(OBJDIR)/test_max30102 tests/test_max30102.c devices/max30102.c -lm
 	./$(OBJDIR)/test_max30102
+	$(HOSTCC) -Wall -Wextra -Iapp -o $(OBJDIR)/test_bpm tests/test_bpm.c app/bpm.c -lm
+	./$(OBJDIR)/test_bpm
+	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_debounce tests/test_debounce.c drivers/debounce.c
+	./$(OBJDIR)/test_debounce
 
 .PHONY: test
