@@ -26,6 +26,7 @@ volatile uint32_t cont_modo, cont_ajuste;   /* T5: apertos confirmados, conferir
 volatile uint16_t bpm_atual;                /* ultimo BPM valido (0 = sem medida); alimenta o alarme; ver no GDB */
 static uint32_t   t_ultimo_dado;            /* hora da ultima leitura da FIFO com amostras */
 static uint8_t    falha_leitura;            /* 1 = a ultima leitura I2C falhou */
+static uint32_t t_tentativa;
 
 #define SEM_DADO_MS 3000U                   /* sem amostras por este tempo: BPM deixa de valer (igual ao Modo de Espera) */
 
@@ -96,6 +97,11 @@ void main(void)
     /* LED vermelho: alarme de BPM ou falha de leitura. */
     if (alarme_ativo() || falha_leitura) gpio_set(GPIOA, LED_VERM);
     else                                 gpio_clear(GPIOA, LED_VERM);
+
+    /* INT e ativo em baixo: nivel baixo = sensor ainda tem dado. Cobre borda perdida. */
+    if (!gpio_read(GPIOB, 1)) exti1_pendente = 1;    /* Rede de seguranca: sem nenhuma tentativa ha 1 s, le mesmo sem interrupcao. */
+    if (systick_expired(t_tentativa, 1000U)) exti1_pendente = 1;
+    if (exti1_pendente) t_tentativa = systick_ms();
 
     if (exti1_pendente)
     {

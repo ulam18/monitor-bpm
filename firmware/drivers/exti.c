@@ -19,4 +19,5 @@ void exti1_init(void)
   EXTI->PR    = 1U << 1;
   EXTI->IMR  |= 1U << 1;
   NVIC_EnableIRQ(EXTI1_IRQn);
+  if (!gpio_read(GPIOB, 1)) exti1_pendente = 1;   /* INT ja estava baixo: ha dado esperando */
 }
