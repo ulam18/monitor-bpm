@@ -1,7 +1,7 @@
 
 # ==========================================
 # MONITOR BPM - SESSAO DE DEPURACAO
-# STM32F411 - Cortex-M4
+# STM32F401CE - Cortex-M4
 # OpenOCD + ST-LINK + GDB
 # ==========================================
 
@@ -17,41 +17,8 @@ target extended-remote :3333
 monitor reset halt
 load
 
-# ==========================================
-# 1. INICIALIZACAO
-# ==========================================
+# Breakpoint principal
+thbreak main
 
-break main
-
-# ==========================================
-# 2. AQUISICAO DO SENSOR
-# ==========================================
-
-break exti1_handler
-break i2c_read
-
-# ==========================================
-# 3. PROCESSAMENTO DO BPM
-# ==========================================
-
-break pico
-break processa_amostras
-
-# ==========================================
-# 4. ATUALIZACAO DO BPM
-# ==========================================
-
-watch bpm_atual
-
-# ==========================================
-# 5. ATUACAO DO BUZZER
-# ==========================================
-
-break buzzer_liga
-break buzzer_desliga
-
-# ==========================================
-# INICIO DA EXECUCAO
-# ==========================================
-
+# Inicio da execucao
 continue

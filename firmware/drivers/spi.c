@@ -1,5 +1,5 @@
 #include "spi.h"
-#include "stm32f411xe.h"
+#include "stm32f401xe.h"
 
 /* ----------------------------------------------------------------------------
  *  DIVISOR DO CLOCK DO SPI  (AJUSTE CONFORME O CLOCK DO SEU PROJETO)

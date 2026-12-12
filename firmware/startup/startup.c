@@ -1,5 +1,5 @@
 #include <stdint.h>
-#include "stm32f411xe.h"                 /* so para os numeros de IRQ (IRQn_Type) */
+#include "stm32f401xe.h"                 /* so para os numeros de IRQ (IRQn_Type) */
 
 #pragma GCC diagnostic ignored "-Woverride-init"
 
@@ -7,14 +7,13 @@
  * Pre-processor Definitions
  ****************************************************************************/
 
-#define SRAM_START  0x20000000U                     /* Inicio da SRAM CORTEX-M */
-#define SRAM_SIZE   (128U * 1024U)                  /* Tam. SRAM STM32F411 128K */
-#define SRAM_END    ((SRAM_START) + (SRAM_SIZE) - 1)/* Final da SRAM STM32F411 */
+#define SRAM_START  0x20000000U
+#define SRAM_SIZE   (96U * 1024U)  /* SRAM do STM32F401CE */
+#define SRAM_END    (SRAM_START + SRAM_SIZE - 1U)
+#define STACK_START (SRAM_END + 1U)
 
-#define STACK_START (SRAM_END + 1)                  /* Inicio da Stack */
-
-#define N_EXC 16                                    /* Excecoes do nucleo */
-#define N_IRQ 86                                    /* IRQs do STM32F411 (0 a 85) */
+#define N_EXC 16
+#define N_IRQ 85                                /* IRQs do STM32F411 */
 
 void main(void);
 

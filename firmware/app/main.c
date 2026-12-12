@@ -25,8 +25,8 @@ int      ultimo_n;
 volatile uint32_t cont_modo, cont_ajuste;   /* T5: apertos confirmados, conferir no GDB (50 apertos = 50) */
 volatile uint16_t bpm_atual;                /* ultimo BPM valido (0 = sem medida); alimenta o alarme; ver no GDB */
 static uint32_t   t_ultimo_dado;            /* hora da ultima leitura da FIFO com amostras */
+static uint32_t t_tentativa;       /* instante da ultima tentativa de leitura */
 static uint8_t    falha_leitura;            /* 1 = a ultima leitura I2C falhou */
-static uint32_t t_tentativa;
 
 #define SEM_DADO_MS 3000U                   /* sem amostras por este tempo: BPM deixa de valer (igual ao Modo de Espera) */
 
@@ -78,6 +78,8 @@ void main(void)
     for (;;) ui_atualiza();                   /* NOVO: OLED fica em "Modo de Espera" */
   }
   exti1_init();
+
+  t_tentativa = systick_ms();
 
   for (;;)
   {
