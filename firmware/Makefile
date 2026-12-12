@@ -52,7 +52,13 @@ openocd:
 debug: $(PROGNAME).elf
 	$(GDB) -x debug.gdb $(PROGNAME).elf
 
-.PHONY: all clean flash openocd debug
+diag: $(PROGNAME).elf
+	$(GDB) -x diag.gdb $(PROGNAME).elf
+
+captura:
+	$(GDB) -x captura.gdb $(PROGNAME).elf
+
+.PHONY: all clean flash openocd debug diag captura
 
 # --- Testes no PC (gcc nativo, sem hardware) ---
 HOSTCC = gcc

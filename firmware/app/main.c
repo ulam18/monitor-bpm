@@ -28,6 +28,17 @@ static uint32_t   t_ultimo_dado;            /* hora da ultima leitura da FIFO co
 static uint32_t t_tentativa;       /* instante da ultima tentativa de leitura */
 static uint8_t    falha_leitura;            /* 1 = a ultima leitura I2C falhou */
 
+/* Diagnostico (so leitura, no GDB: p diag_media, p diag_max_intervalo_ms, p max30102_diag).
+ * Se "media" < LIMIAR_DEDO o BPM nem e calculado; "max - min" e a amplitude do pulso. */
+volatile uint32_t diag_min, diag_max, diag_media, diag_blocos, diag_max_intervalo_ms;
+volatile uint8_t  diag_dedo;
+static uint32_t   diag_t_bloco;
+
+/* Gravacao do sinal bruto (ultimos ~5 s a 100 amostras/s) para analisar no PC: ver captura.gdb */
+#define DIAG_RAW_N 512
+volatile uint32_t diag_raw[DIAG_RAW_N];
+volatile uint32_t diag_raw_i;                  /* total gravado; proxima posicao = diag_raw_i % 512 */
+
 #define SEM_DADO_MS 3000U                   /* sem amostras por este tempo: BPM deixa de valer (igual ao Modo de Espera) */
 
 /* NOVO: transforma as amostras lidas em "dedo", "qualidade" e BPM para o OLED.
@@ -44,7 +55,11 @@ static void processa_amostras(int n)
     soma += amostras[i];
   }
 
+  for (int i = 0; i < n; i++) diag_raw[diag_raw_i++ % DIAG_RAW_N] = amostras[i];
+  diag_min = minimo; diag_max = maximo; diag_media = soma / (uint32_t)n;   /* diagnostico: ver no GDB */
+
   bool    dedo = (soma / (uint32_t)n) > LIMIAR_DEDO;
+  diag_dedo = dedo;
   uint8_t qual = dedo ? calcula_qualidade(maximo - minimo) : 0;
 
   uint16_t bpm = 0;
@@ -117,7 +132,14 @@ void main(void)
         gpio_clear(GPIOA, LED_VERDE);
         /* max30102_read() devolve 0 quando a FIFO nao tem amostras novas. Nesse caso
          * processa_amostras() dividiria por n = 0 e leria amostras[0] de uma leitura antiga. */
-        if (ultimo_n > 0) { t_ultimo_dado = systick_ms(); processa_amostras(ultimo_n); }   /* manda dedo/BPM ao OLED e ao alarme */
+        if (ultimo_n > 0)
+        {
+          t_ultimo_dado = systick_ms();
+          if (diag_blocos++ > 0 && t_ultimo_dado - diag_t_bloco > diag_max_intervalo_ms)
+            diag_max_intervalo_ms = t_ultimo_dado - diag_t_bloco;   /* > ~150 ms com 17 amostras/bloco = risco de overflow */
+          diag_t_bloco = t_ultimo_dado;
+          processa_amostras(ultimo_n);                              /* manda dedo/BPM ao OLED e ao alarme */
+        }
       }
     }
   }

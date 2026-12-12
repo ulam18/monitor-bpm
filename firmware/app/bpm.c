@@ -37,6 +37,9 @@ static struct {
   Det      d[2];
 } s;
 
+volatile BpmDiag bpm_diag;
+static int32_t dg_max, dg_min;
+
 void bpm_reset(void)
 {
   uint8_t *p = (uint8_t *)&s;                       /* sem memset: o link e -nostdlib */
@@ -119,9 +122,17 @@ uint16_t bpm_processa(uint32_t amostra)
     {
       int32_t lim = d->env * 5 / 8;
       if (lim < MIN_PICO) lim = MIN_PICO;
-      if (z1 > lim) pico(d, s.n - 1);
+      if (z1 > lim) { pico(d, s.n - 1); bpm_diag.picos[k]++; }
     }
+
+    bpm_diag.env[k] = d->env;                       /* diagnostico */
+    bpm_diag.n_iv[k] = d->n_iv;
+    for (uint8_t j = 0; j < N_IV; j++) bpm_diag.iv[k][j] = d->iv[j];
   }
+
+  if (y0 > dg_max) dg_max = y0;                     /* diagnostico: amplitude do filtrado por janela de 256 */
+  if (y0 < dg_min) dg_min = y0;
+  if ((s.n & 0xFFU) == 0xFFU) { bpm_diag.y_max = dg_max; bpm_diag.y_min = dg_min; dg_max = dg_min = 0; }
 
   s.y2 = s.y1; s.y1 = y0; s.n++;
   return s.d[0].bpm ? s.d[0].bpm : s.d[1].bpm;
