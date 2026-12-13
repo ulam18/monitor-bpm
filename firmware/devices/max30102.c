@@ -59,21 +59,30 @@ int max30102_init(void)
   return wr(REG_MODE_CONFIG, CFG_MODE_HR);                       /* comeca a amostrar */
 }
 
+volatile Max30102Diag max30102_diag;
+
 int max30102_read(uint32_t *out, uint8_t max)
 {
   uint8_t st, p[3], raw[32 * 3];
   int s;
 
-  if ((s = i2c_read(ADDR, REG_INT_STATUS1, &st, 1))) return s;   /* limpa A_FULL, INT sobe */
-  if ((s = i2c_read(ADDR, REG_FIFO_WR_PTR, p, 3))) return s;     /* WR_PTR, OVF_COUNTER, RD_PTR */
+  if ((s = i2c_read(ADDR, REG_INT_STATUS1, &st, 1))) { max30102_diag.erros_i2c++; return s; }   /* limpa A_FULL, INT sobe */
+  if ((s = i2c_read(ADDR, REG_FIFO_WR_PTR, p, 3)))   { max30102_diag.erros_i2c++; return s; }   /* WR_PTR, OVF_COUNTER, RD_PTR */
+
+  max30102_diag.int_status = st; max30102_diag.wr = p[0]; max30102_diag.ovf = p[1]; max30102_diag.rd = p[2];
+  max30102_diag.leituras++;
+  if (p[1]) max30102_diag.com_overflow++;
 
   uint8_t n = (uint8_t)((p[0] - p[2]) & 0x1FU);
   if (n == 0 && (p[1] || (st & 0x80U))) n = 32;                    /* FIFO cheia: ponteiros iguais, mas OVF ou A_FULL acusam */
+  if (n == 32) max30102_diag.cheias++;
   if (n > max) n = max;
-  if (n == 0) return 0;
+  max30102_diag.n_ultimo = n;
+  if (n == 0) { max30102_diag.vazias++; return 0; }
 
-  if ((s = i2c_read(ADDR, REG_FIFO_DATA, raw, (uint8_t)(n * 3)))) return s;
+  if ((s = i2c_read(ADDR, REG_FIFO_DATA, raw, (uint8_t)(n * 3)))) { max30102_diag.erros_i2c++; return s; }
   for (uint8_t i = 0; i < n; i++)
     out[i] = (((uint32_t)raw[3 * i] << 16) | ((uint32_t)raw[3 * i + 1] << 8) | raw[3 * i + 2]) & 0x3FFFFU;
+  max30102_diag.amostras += n;
   return n;
 }

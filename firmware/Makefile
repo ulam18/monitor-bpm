@@ -52,7 +52,13 @@ openocd:
 debug: $(PROGNAME).elf
 	$(GDB) -x debug.gdb $(PROGNAME).elf
 
-.PHONY: all clean flash openocd debug
+diag: $(PROGNAME).elf
+	$(GDB) -x diag.gdb $(PROGNAME).elf
+
+captura:
+	$(GDB) -x captura.gdb $(PROGNAME).elf
+
+.PHONY: all clean flash openocd debug diag captura
 
 # --- Testes no PC (gcc nativo, sem hardware) ---
 HOSTCC = gcc
@@ -64,5 +70,9 @@ test:
 	./$(OBJDIR)/test_bpm
 	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_debounce tests/test_debounce.c drivers/debounce.c
 	./$(OBJDIR)/test_debounce
+	$(HOSTCC) -Wall -Wextra -Idrivers -o $(OBJDIR)/test_alarme tests/test_alarme.c drivers/alarme.c
+	./$(OBJDIR)/test_alarme
+	$(HOSTCC) -Wall -Wextra -Iapp -o $(OBJDIR)/test_telemetria tests/test_telemetria.c app/telemetria.c
+	./$(OBJDIR)/test_telemetria
 
 .PHONY: test

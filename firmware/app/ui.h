@@ -20,4 +20,10 @@ void monitor_atualiza(bool dedo, uint16_t bpm, uint8_t qualidade);
  * Os limites em ui.c sao EXEMPLOS: calibre com o seu sensor. */
 uint8_t calcula_qualidade(uint32_t amplitude_pulso);
 
+/* Faixa do alarme, para a tela de ajuste e o aviso de alarme:
+ *   min, max : limites atuais em BPM
+ *   edicao   : 0 = nao esta editando, 1 = editando o minimo, 2 = editando o maximo
+ *   alarme   : 1 = alarme ativo (a tela ganha uma moldura)                    */
+void ui_faixa(uint16_t min, uint16_t max, uint8_t edicao, uint8_t alarme);
+
 #endif
