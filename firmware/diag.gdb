@@ -26,6 +26,7 @@ set $d_dedo  = (unsigned long)&diag_dedo
 set $d_status = (unsigned long)&ultimo_status
 set $d_finit  = (unsigned long)&diag_falhas_init
 set $d_reinit = (unsigned long)&diag_reinits
+set $d_bpm    = (unsigned long)&bpm_diag
 
 # Solta a CPU pelo OpenOCD (o GDB nao fica preso em "continue")
 monitor resume
@@ -55,5 +56,10 @@ while 1
   eval "monitor mdw 0x%x 1", $d_gap
   echo Dedo (byte baixo):\n
   eval "monitor mdw 0x%x 1", $d_dedo
+  echo Algoritmo de BPM (struct bpm_diag, 15 palavras):\n
+  echo   +0x00/+0x04: env[0], env[1]   +0x08/+0x0C: picos[0], picos[1]\n
+  echo   +0x10: n_iv[0] (byte 0), n_iv[1] (byte 1), depois iv[0][0..] em 16 bits\n
+  echo   +0x34: y_max   +0x38: y_min  (filtrado, janela de 256 amostras)\n
+  eval "monitor mdw 0x%x 15", $d_bpm
   shell sleep 1
 end
