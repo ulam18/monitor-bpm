@@ -16,7 +16,7 @@ Fonte: esquemático (`pdf_sch`), versão definitiva. Níveis lógicos de 3,3 V. 
 | PB14 | OLED_DC | saída | 0 = comando, 1 = dado | J1 | J4 DC | GPIO | devices/oled.c |
 | PB15 | SPI2_MOSI | AF5 | dado ativo em alto | J1 | J4 MOSI (D1) via R2 33 Ω | SPI2 | drivers/spi.c |
 | PA4 | OLED_RES | saída | reset ativo em baixo | J2 | J4 RES | GPIO | devices/oled.c |
-| PB4 | PWM_BUZ | AF2 (TIM3_CH1) | ativo em alto: 1 liga o BC547 | J1 | R4 680 Ω, Q1 (BC547), BZ1 | TIM3 | a fazer |
+| PB4 | PWM_BUZ | AF2 (TIM3_CH1) | ativo em alto: 1 liga o transistor NPN | J1 | R4 680 Ω, Q1 (BC847 na PCB; BC547 na protoboard), BZ1 | TIM3 | a fazer |
 | PA2 | USART2_TX | AF7 | ocioso em alto | J2 | J5 pino 2 | USART2 | a fazer |
 | PA3 | USART2_RX | AF7 | ocioso em alto | J2 | J5 pino 3 | USART2 | a fazer |
 

@@ -28,7 +28,7 @@ Black Pill (STM32F411), lógica de 3,3 V. Fonte dos pinos: `docs/mapa_de_pinos.m
 | Botão AJUSTE | – | PA1 | idem |
 | LED verde | – | PA8 | resistor 270 Ω |
 | LED vermelho | – | PA9 | resistor 270 Ω |
-| Buzzer | PWM | PB4 | TIM3 CH1, via 680 Ω no transistor BC547 |
+| Buzzer | PWM | PB4 | TIM3 CH1, via 680 Ω no transistor NPN (BC547 na protoboard, BC847 na PCB) |
 | UART (CH340) | TX | PA2 | liga no RX do CH340 |
 | | RX | PA3 | liga no TX do CH340 |
 
