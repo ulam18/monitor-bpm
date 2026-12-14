@@ -24,7 +24,7 @@
 /* Configuracao (ajustar com o hardware) */
 #define CFG_FIFO    0x0FU   /* sem media, rollover desligado, A_FULL = 15 (conferir no datasheet) */
 #define CFG_SPO2    0x26U   /* ADC 4096 nA | 100 amostras/s | pulso 215 us (17 bits) */
-#define CFG_LED1    0x7DU   /* LED vermelho, 25 mA (0,2 mA por passo) */
+#define CFG_LED1    0x1FU   /* LED vermelho, ~6 mA (0,2 mA por passo); 25 mA saturava o ADC com o dedo encostado */
 #define CFG_INT1    0x80U   /* so FIFO quase cheia */
 #define CFG_MODE_HR 0x02U   /* modo HR: so LED vermelho */
 
