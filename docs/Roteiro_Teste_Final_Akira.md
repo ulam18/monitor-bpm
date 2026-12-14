@@ -3,6 +3,29 @@
 Contexto: o último teste mostrou LED vermelho aceso, OLED em "Modo de Espera" e LED verde piscando, sem BPM.
 O código foi corrigido e testado no PC (`make test`: todos os testes passam). **Nada disso foi testado na placa.**
 
+## Atualização de 13/12: novo sintoma e nova mudança
+
+**Sintoma visto na placa (depois das correções acima):** o OLED alterna entre "Medindo..." e "Modo de Espera", o BPM nunca aparece e o **LED vermelho fica aceso fixo**.
+
+**O que isso indica (leitura do código, ainda não confirmada na placa):** o vermelho fixo só acende por falha de leitura/re-init do I2C, porque o alarme fica mudo com BPM 0. O "Modo de Espera" aparece quando passam 3 s sem bloco de amostras. Ou seja, o sensor entrega dado por um tempo, o I2C falha, o dado para, o firmware reinicia o sensor, o dado volta e o ciclo se repete. O BPM nunca sai porque precisa de uns 5 s seguidos de sinal.
+
+**Mudança feita:** `drivers/i2c.c`, `i2c_init()`: o I2C passou de modo rápido (~381 kHz, `CCR = 14`, `TRISE = 5`) para modo padrão de **100 kHz** (`CCR = 80`, `TRISE = 17`). É a primeira medida do item "`erros_i2c` sobe" da árvore de decisão (seção 3). Compila no WSL (`make`) e o `make test` continua passando, mas **nada disso foi testado na placa**.
+
+**Faça nesta ordem:**
+
+1. `cd firmware`, `make test`, `make clean`, `make`, `make flash`.
+2. Desligue e religue toda a alimentação (USB e 3V3 do sensor) e **não abra o GDB** ainda.
+3. Dedo sobre o sensor por 30 s. Anote: o vermelho apaga? O verde pisca? O OLED chega ao número do BPM? Quanto tempo leva?
+4. **Se o vermelho continuar fixo**, o problema é físico. Confira, nesta ordem:
+   1. Solda e jumpers de SDA, SCL, GND e VIN do sensor (mexa nos fios com o sistema ligado: se o vermelho muda, achou).
+   2. Medir com o multímetro a tensão no VIN do sensor com o LED vermelho aceso (esperado ~3,3 V, sem queda).
+   3. Pull-up de 2,2 kΩ em SCL e SDA para 3V3 (o módulo pode ter pull-up fraco ou de 1,8 V).
+   4. Fios SDA/SCL curtos (menos de 10 cm) e longe do fio do buzzer.
+5. Só depois: `make openocd` em um terminal e `make diag` em outro, 20 s com o dedo no sensor, e copiar a saída inteira (principalmente `erros_i2c`, `diag_reinits`, `diag_falhas_init`, `ultimo_status`, `vazias`).
+6. **Se o BPM apareceu**: deixar 60 s medindo e anotar 5 valores, comparando com um relógio/oxímetro de referência (T7), além do LED vermelho apagado.
+
+**O que devolver ao grupo:** foto do OLED, o que os LEDs fizeram nos itens 3 e 4, a saída do `make diag` (se precisou) e, se funcionou, os 5 valores do item 6.
+
 ## O que mudou no firmware
 
 | Onde | Mudança |

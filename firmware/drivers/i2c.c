@@ -15,8 +15,8 @@ void i2c_init(void)
   I2C1->CR1   = I2C_CR1_SWRST;                      /* solta BUSY preso */
   I2C1->CR1   = 0;
   I2C1->CR2   = 16;                                 /* PCLK1 = 16 MHz */
-  I2C1->CCR   = I2C_CCR_FS | 14;                    /* modo rapido, DUTY=0: 16 MHz / (3 x 14) = 380,95 kHz */
-  I2C1->TRISE = 5;                                  /* 300 ns / 62,5 ns + 1 */
+  I2C1->CCR   = 80;                                 /* modo padrao: 16 MHz / (2 x 80) = 100 kHz (mais tolerante a fio longo e pull-up fraco) */
+  I2C1->TRISE = 17;                                 /* 1000 ns / 62,5 ns + 1 */
   I2C1->CR1   = I2C_CR1_PE | I2C_CR1_ACK;
 }
 
