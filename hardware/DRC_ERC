@@ -1,0 +1,2 @@
+Justificativa ERC
+O aviso ocorre porque a rede GND é apenas a referência do circuito e não possui um pino de saída de potência no esquemático. Foi adicionado um PWR_FLAG à rede para indicar que ela é alimentada externamente, sem impacto elétrico.
