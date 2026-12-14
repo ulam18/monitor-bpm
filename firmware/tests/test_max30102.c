@@ -101,7 +101,7 @@ static void t_config(void)
   CHECK(max30102_init() == 0);
   CHECK(s.wlog[0].reg == 0x09 && s.wlog[0].val == 0x40);                       /* reset primeiro */
   CHECK(s.wlog[s.nw - 1].reg == 0x09 && s.wlog[s.nw - 1].val == 0x02);         /* modo HR por ultimo */
-  CHECK(s.reg[0x08] == 0x0F && s.reg[0x0A] == 0x26 && s.reg[0x0C] == 0x1F);
+  CHECK(s.reg[0x08] == 0x0F && s.reg[0x0A] == 0x26 && s.reg[0x0C] == 0x3E);
   CHECK(s.reg[0x0D] == 0 && s.reg[0x02] == 0x80 && s.reg[0x09] == 0x02);
   CHECK(s.st1 == 0 && s.wr == 0 && s.rd == 0 && s.ovf == 0);
 }
@@ -235,7 +235,7 @@ static void t_reinit_repetida(void)                                            /
   for (int k = 0; k < 5; k++)
   {
     CHECK(max30102_init() == 0);
-    CHECK(s.reg[0x08] == 0x0F && s.reg[0x0A] == 0x26 && s.reg[0x0C] == 0x1F && s.reg[0x09] == 0x02);
+    CHECK(s.reg[0x08] == 0x0F && s.reg[0x0A] == 0x26 && s.reg[0x0C] == 0x3E && s.reg[0x09] == 0x02);
     CHECK(max30102_read(out, 32) == 0);
   }
   for (uint32_t i = 0; i < 5; i++) push(7 + i);

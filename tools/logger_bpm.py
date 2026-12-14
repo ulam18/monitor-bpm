@@ -12,9 +12,20 @@ arq.write("t_s,bpm,min,max,alarme,dedo,qualidade,ir_medio\n")
 t0 = time.time()
 try:
     with serial.Serial(porta, 115200, timeout=1) as s:
+        ultimo_dado = time.time()
+        mostradas = 0
         while True:
-            linha = s.readline().decode("ascii", "ignore").strip()
+            bruto = s.readline()
+            linha = bruto.decode("ascii", "ignore").strip()
+            if bruto:
+                ultimo_dado = time.time()
+            elif time.time() - ultimo_dado > 5:
+                print("nada chegou em %s ha 5 s (confira porta, TX/RX cruzados, GND e se a placa esta rodando)" % porta)
+                ultimo_dado = time.time()
             if not linha.startswith("$BPM,"):
+                if bruto and mostradas < 5:     # mostra o que chegou, para ver se e baud errado (lixo) ou outro formato
+                    print("ignorado:", bruto)
+                    mostradas += 1
                 continue                       # descarta lixo ou linha cortada
             campos = linha[5:].split(",")
             if len(campos) != 7 or not all(c.isdigit() for c in campos):
