@@ -19,7 +19,7 @@ void     delay_ms(uint32_t n) { t_ms += n; }
 /* ---- sensor simulado ---- */
 static struct {
   uint8_t reg[256], fifo[32][3], wr, rd, ovf, st1, part_id;
-  int count, nack, reset_travado, fifo_falha, nw, nr;
+  int count, nack, reset_travado, fifo_falha, modo_ignora, nw, nr;
   struct { uint8_t reg, val; } wlog[64];
   uint8_t rlog[64];
 } s;
@@ -46,6 +46,7 @@ int i2c_write(uint8_t a7, uint8_t reg, const uint8_t *b, uint8_t n)
     else if (r == 0x04) { s.wr = b[i] & 31; s.count = (s.wr - s.rd) & 31; }
     else if (r == 0x05) s.ovf = b[i] & 15;
     else if (r == 0x06) { s.rd = b[i] & 31; s.count = (s.wr - s.rd) & 31; }
+    else if (r == 0x09 && s.modo_ignora) s.reg[r] = 0;      /* sensor aceita a escrita mas nao entra no modo */
     else s.reg[r] = b[i];
   }
   return I2C_OK;
@@ -192,6 +193,55 @@ static void t_ppg_sintetico(void)                                              /
   CHECK(n == N && memcmp(in, got, sizeof in) == 0);                            /* sem perda, duplicata ou troca de ordem */
 }
 
+/* ---- recuperacao: o sintoma "verde pisca, OLED em Modo de Espera" ---- */
+
+static void t_modo_nao_pegou(void)                                             /* init nao pode dar sucesso com o sensor parado */
+{
+  sensor_novo(); s.modo_ignora = 1;
+  CHECK(max30102_init() == MAX30102_ERR_ID);
+  s.modo_ignora = 0;
+  CHECK(max30102_init() == 0 && s.reg[0x09] == 0x02);                          /* e funciona quando o modo pega */
+}
+
+static void t_modo_confere_apos_escrita(void)                                  /* a releitura vem depois da escrita do modo */
+{
+  init_ok();
+  sensor_novo(); s.nr = 0;
+  CHECK(max30102_init() == 0);
+  CHECK(s.rlog[s.nr - 1] == 0x09);
+}
+
+static void t_sensor_reinicia_e_volta(void)                                    /* queda de tensao: registradores voltam ao padrao */
+{
+  init_ok();
+  for (uint32_t i = 0; i < 20; i++) push(100 + i);
+  CHECK(max30102_read(out, 32) == 20);
+
+  regs_padrao();                                                               /* sensor reiniciou sozinho: modo 0, FIFO parada */
+  CHECK(max30102_read(out, 32) == 0);                                          /* leitura "ok" com n = 0: o verde antigo piscava aqui */
+  CHECK(max30102_read(out, 32) == 0);
+  CHECK(s.reg[0x09] != 0x02);                                                  /* e o sensor nao esta amostrando */
+
+  CHECK(max30102_init() == 0);                                                 /* a re-init do main.c */
+  for (uint32_t i = 0; i < 17; i++) push(900 + i);
+  CHECK(s.st1 & 0x80);                                                         /* INT volta a disparar */
+  CHECK(max30102_read(out, 32) == 17);
+  for (uint32_t i = 0; i < 17; i++) CHECK(out[i] == 900 + i);
+}
+
+static void t_reinit_repetida(void)                                            /* varias re-inits seguidas nao corrompem a config */
+{
+  init_ok();
+  for (int k = 0; k < 5; k++)
+  {
+    CHECK(max30102_init() == 0);
+    CHECK(s.reg[0x08] == 0x0F && s.reg[0x0A] == 0x26 && s.reg[0x0C] == 0x7D && s.reg[0x09] == 0x02);
+    CHECK(max30102_read(out, 32) == 0);
+  }
+  for (uint32_t i = 0; i < 5; i++) push(7 + i);
+  CHECK(max30102_read(out, 32) == 5 && out[0] == 7 && out[4] == 11);
+}
+
 int main(void)
 {
   static const struct { const char *nome; void (*f)(void); } t[] = {
@@ -199,6 +249,8 @@ int main(void)
     {"fifo vazia", t_vazio}, {"valores e mascara", t_valores}, {"volta dos ponteiros", t_volta_ponteiros},
     {"limite max", t_limite_max}, {"fifo cheia", t_fifo_cheia}, {"overflow", t_overflow}, {"erros i2c", t_erros},
     {"ppg sintetico", t_ppg_sintetico},
+    {"modo nao pegou", t_modo_nao_pegou}, {"modo conferido no fim", t_modo_confere_apos_escrita},
+    {"sensor reinicia e volta", t_sensor_reinicia_e_volta}, {"re-init repetida", t_reinit_repetida},
   };
   for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++)
   {

@@ -74,5 +74,7 @@ test:
 	./$(OBJDIR)/test_alarme
 	$(HOSTCC) -Wall -Wextra -Iapp -o $(OBJDIR)/test_telemetria tests/test_telemetria.c app/telemetria.c
 	./$(OBJDIR)/test_telemetria
+	$(HOSTCC) -Wall -Wextra -Iapp -o $(OBJDIR)/test_vigia tests/test_vigia.c app/vigia.c
+	./$(OBJDIR)/test_vigia
 
 .PHONY: test

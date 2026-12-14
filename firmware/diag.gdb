@@ -23,6 +23,9 @@ set $d_media = (unsigned long)&diag_media
 set $d_blocos = (unsigned long)&diag_blocos
 set $d_gap   = (unsigned long)&diag_max_intervalo_ms
 set $d_dedo  = (unsigned long)&diag_dedo
+set $d_status = (unsigned long)&ultimo_status
+set $d_finit  = (unsigned long)&diag_falhas_init
+set $d_reinit = (unsigned long)&diag_reinits
 
 # Solta a CPU pelo OpenOCD (o GDB nao fica preso em "continue")
 monitor resume
@@ -36,6 +39,11 @@ echo   +0x14: cheias     +0x18: erros_i2c +0x1C: amostras\n
 
 while 1
   echo \n--------------------------------\n
+  echo Init do sensor: status (0=ok, 0xfffffffe=NACK, 0xffffffff=timeout, 0xfffffffd=erro de barramento, 0xfffffff6=modo/ID errado) e falhas na init:\n
+  eval "monitor mdw 0x%x 1", $d_status
+  eval "monitor mdw 0x%x 1", $d_finit
+  echo Re-inicializacoes por falta de dado (sobe = sensor parou de amostrar):\n
+  eval "monitor mdw 0x%x 1", $d_reinit
   echo FIFO:\n
   eval "monitor mdw 0x%x 8", $d_fifo
   echo Bloco (min, max, media):\n

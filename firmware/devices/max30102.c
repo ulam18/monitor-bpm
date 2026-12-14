@@ -56,7 +56,9 @@ int max30102_init(void)
 
   if ((s = i2c_read(ADDR, REG_INT_STATUS1, &v, 1))) return s;   /* limpa PWR_RDY e solta INT */
   if ((s = i2c_read(ADDR, REG_INT_STATUS2, &v, 1))) return s;
-  return wr(REG_MODE_CONFIG, CFG_MODE_HR);                       /* comeca a amostrar */
+  if ((s = wr(REG_MODE_CONFIG, CFG_MODE_HR))) return s;          /* comeca a amostrar */
+  if ((s = i2c_read(ADDR, REG_MODE_CONFIG, &v, 1))) return s;    /* confere que o modo pegou (sensor nao reiniciou) */
+  return (v & 0x07U) == CFG_MODE_HR ? 0 : MAX30102_ERR_ID;
 }
 
 volatile Max30102Diag max30102_diag;
