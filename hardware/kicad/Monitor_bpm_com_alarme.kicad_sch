@@ -3985,6 +3985,16 @@
 		)
 		(uuid "01df7436-02b6-45a2-a2f7-a7608b7bb861")
 	)
+	(label "3V3_P_e"
+		(at 130.81 123.19 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "028024c7-270a-476f-9bf5-052fce6ab00c")
+	)
 	(label "PWM_BUZ"
 		(at 163.83 52.07 180)
 		(effects
@@ -4004,16 +4014,6 @@
 			(justify left bottom)
 		)
 		(uuid "188762ed-77eb-414f-8121-f7fdca1e784c")
-	)
-	(label "3V3_P"
-		(at 59.69 92.71 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "18dadc8c-7824-4fc8-bd35-ed7fef582c84")
 	)
 	(label "USART2_TX"
 		(at 60.96 45.72 180)
@@ -4155,15 +4155,15 @@
 		)
 		(uuid "6a49abf1-8802-4138-90c6-b654416acf4b")
 	)
-	(label "3V3_P"
-		(at 59.69 105.41 0)
+	(label "3V3_P_e"
+		(at 22.86 100.33 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
-		(uuid "6b60b2e5-5e49-45c8-9dc1-a5bd8aaf5ea3")
+		(uuid "6dabedd7-569e-4548-a19c-e953d6ef7fec")
 	)
 	(label "LED_Vermelho"
 		(at 36.83 27.94 0)
@@ -4174,16 +4174,6 @@
 			(justify left bottom)
 		)
 		(uuid "724d975e-455e-4005-9cf8-cca5ea3f0627")
-	)
-	(label "3V3_P"
-		(at 130.81 74.93 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "7687d8c5-9ee5-4313-8dc3-5f464d51da8a")
 	)
 	(label "USART2_TX"
 		(at 227.33 29.21 180)
@@ -4216,14 +4206,14 @@
 		(uuid "8225e742-18b6-48f3-b1af-34e4f6d5cb7a")
 	)
 	(label "3V3_P"
-		(at 22.86 100.33 180)
+		(at 92.71 48.26 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "880167a1-9b3b-40d6-87af-0049aae6ba42")
+		(uuid "85a2145c-7f90-4a18-91c2-60ba44585e7d")
 	)
 	(label "OLED_DC"
 		(at 116.84 30.48 270)
@@ -4245,6 +4235,26 @@
 		)
 		(uuid "a18d0036-757f-46c7-a9c7-0dd1e6e35f03")
 	)
+	(label "3V3_P_e"
+		(at 59.69 92.71 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "af464d1e-44d4-4564-a202-bfb4431fc588")
+	)
+	(label "3V3_P_e"
+		(at 130.81 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bb6be07d-a3a8-47f4-9a52-5fc25cf39f7f")
+	)
 	(label "OLED_RES"
 		(at 114.3 30.48 270)
 		(effects
@@ -4255,16 +4265,6 @@
 		)
 		(uuid "be7c4699-23fe-431d-b285-32d01da9020a")
 	)
-	(label "3V3_P"
-		(at 92.71 48.26 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c0625576-e4cc-4db0-b014-ce70c977846d")
-	)
 	(label "MAX_INT"
 		(at 60.96 27.94 180)
 		(effects
@@ -4274,16 +4274,6 @@
 			(justify right bottom)
 		)
 		(uuid "c41827f3-63b0-475f-a817-9f2f8133de98")
-	)
-	(label "3V3_P"
-		(at 130.81 123.19 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c615255e-ccf9-4235-9e04-52c3dd6228c5")
 	)
 	(label "OLED_DC"
 		(at 36.83 20.32 0)
@@ -4335,6 +4325,26 @@
 		)
 		(uuid "d76feb52-9ccb-4a57-a445-a2666357595a")
 	)
+	(label "3V3_P_e"
+		(at 59.69 105.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dfa8041c-e68f-4710-8d9d-91f23d50dae9")
+	)
+	(label "3V3_P_e"
+		(at 60.96 20.32 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "eca0e850-4bcf-4267-b82a-e5a0883a8cae")
+	)
 	(label "SPI_MOSI"
 		(at 36.83 22.86 0)
 		(effects
@@ -4344,16 +4354,6 @@
 			(justify left bottom)
 		)
 		(uuid "f1eb2b94-c855-4d24-94e1-adc1079cc2e9")
-	)
-	(label "3V3_P"
-		(at 60.96 20.32 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f8f533f5-67da-4d34-b358-6bd8a97edb21")
 	)
 	(label "3V3_P"
 		(at 36.83 63.5 0)
